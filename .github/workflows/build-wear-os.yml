@@ -44,8 +44,10 @@ jobs:
           git checkout -q FETCH_HEAD
           cd third_party/wff
           ./gradlew -q :specification:validator:executable-jar
-          java -jar specification/validator/build/libs/*.jar 1 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml" | tee "$RUNNER_TEMP/validation.txt"
-          ! grep -q FAILED "$RUNNER_TEMP/validation.txt"
+          set -o pipefail
+          java -jar specification/validator/build/libs/wff-validator.jar 1 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml" 2>&1 | tee "$RUNNER_TEMP/validation.txt"
+          grep -q PASSED "$RUNNER_TEMP/validation.txt"
+          if grep -q FAILED "$RUNNER_TEMP/validation.txt"; then exit 1; fi
       - name: Build Wear OS watch face APK
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
