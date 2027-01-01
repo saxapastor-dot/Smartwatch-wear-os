@@ -8,7 +8,7 @@
         <DigitalClock x="126" y="56" width="202" height="68">
             <TimeText x="0" y="0" width="202" height="68"
                 format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
-                <Font family="rubikdirt" size="80" color="#FF EAF2FF" />
+                <Font family="rubikdirt" size="80" color="#FFEAF2FF" />
             </TimeText>
         </DigitalClock>
 
