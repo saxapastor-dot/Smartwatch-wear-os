@@ -1,0 +1,46 @@
+name: Build Face Off Wear OS APK
+on:
+  push:
+    paths:
+      - 'Untitled-Face-Off-Project (1).wfs'
+      - 'app/**'
+      - '*.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/build-wear-os.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract original image and font from WFS
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib
+          src = pathlib.Path('Untitled-Face-Off-Project (1).wfs')
+          with zipfile.ZipFile(src) as z:
+              image = next(n for n in z.namelist() if n.lower().endswith(('.jpg','.jpeg','.png')) and 'drawable-nodpi' in n)
+              font = next(n for n in z.namelist() if n.lower().endswith('.ttf') and 'res/font' in n)
+              pathlib.Path('app/src/main/res/drawable-nodpi').mkdir(parents=True, exist_ok=True)
+              pathlib.Path('app/src/main/res/font').mkdir(parents=True, exist_ok=True)
+              pathlib.Path('app/src/main/res/drawable-nodpi/background.jpg').write_bytes(z.read(image))
+              pathlib.Path('app/src/main/res/font/rubikdirt.ttf').write_bytes(z.read(font))
+              print('Image:', image, 'Font:', font)
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build Wear OS watch face APK
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Face-Off-WearOS-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
