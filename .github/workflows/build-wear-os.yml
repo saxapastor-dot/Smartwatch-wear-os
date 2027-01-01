@@ -36,6 +36,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Validate against Google's Watch Face Format specification
+        run: |
+          git init -q "$RUNNER_TEMP/wff"
+          cd "$RUNNER_TEMP/wff"
+          git fetch -q --depth 1 https://github.com/google/watchface 1cd0154fe8aaf2304506b0d10875c703b8df04cc
+          git checkout -q FETCH_HEAD
+          cd third_party/wff
+          ./gradlew -q :specification:validator:executable-jar
+          java -jar specification/validator/build/libs/*.jar 1 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml" | tee "$RUNNER_TEMP/validation.txt"
+          ! grep -q FAILED "$RUNNER_TEMP/validation.txt"
       - name: Build Wear OS watch face APK
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
