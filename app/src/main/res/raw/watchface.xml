@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+    <Scene>
+        <PartImage x="0" y="0" width="450" height="450" name="Background">
+            <Image resource="background" />
+        </PartImage>
+
+        <DigitalClock x="126" y="56" width="202" height="68">
+            <TimeText x="0" y="0" width="202" height="68"
+                format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
+                <Font family="rubikdirt" size="80" color="#FF EAF2FF" />
+            </TimeText>
+        </DigitalClock>
+
+        <PartText x="184" y="397" width="83" height="45">
+            <Text align="CENTER">
+                <Font family="rubikdirt" size="28" color="#FFEAF2FF">
+                    <Template>%s/%s<Parameter expression="[DAY]" /><Parameter expression="[MONTH_Z]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <PartText x="137" y="13" width="180" height="44">
+            <Text align="CENTER">
+                <Font family="rubikdirt" size="23" color="#FF00FF00">
+                    <Template>%s%%<Parameter expression="[BATTERY_PERCENT]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+    </Scene>
+</WatchFace>
