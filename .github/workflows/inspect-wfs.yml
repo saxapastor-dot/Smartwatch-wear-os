@@ -1,0 +1,48 @@
+name: Inspect Watch Face Studio project
+on:
+  push:
+    paths:
+      - 'Untitled-Face-Off-Project (1).wfs'
+      - '.github/workflows/inspect-wfs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project structure
+        run: |
+          python - <<'PY'
+          import zipfile, json, pathlib
+          src = pathlib.Path('Untitled-Face-Off-Project (1).wfs')
+          out = pathlib.Path('wfs-inspection')
+          out.mkdir(exist_ok=True)
+          with zipfile.ZipFile(src) as z:
+              for name in z.namelist():
+                  if name.endswith('.json'):
+                      data = z.read(name)
+                      (out / pathlib.Path(name).name).write_bytes(data)
+                      try:
+                          obj = json.loads(data)
+                          print(f'--- {name} ---')
+                          print('root type:', type(obj).__name__)
+                          if isinstance(obj, dict):
+                              print('root keys:', list(obj.keys()))
+                              for k,v in obj.items():
+                                  if isinstance(v, list):
+                                      print(k, 'list length', len(v), 'first item', str(v[:1])[:1500])
+                                  elif isinstance(v, dict):
+                                      print(k, 'object keys', list(v.keys())[:80])
+                                  else:
+                                      print(k, repr(v)[:300])
+                      except Exception as e:
+                          print(name, 'JSON parse error:', e)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wfs-inspection
+          path: wfs-inspection/
+          retention-days: 7
